@@ -54,7 +54,6 @@ export default function PhoneInput({
       <input
         type="tel"
         inputMode="numeric"
-        pattern="[0-9]*"
         autoComplete={autoComplete}
         autoFocus={autoFocus}
         name={name}
