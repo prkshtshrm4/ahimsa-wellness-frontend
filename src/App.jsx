@@ -32,12 +32,15 @@ function RequireAuth({ children }) {
   return children;
 }
 
-function RequireStaff({ module, children }) {
-  const { identity, loading, isStaff, can } = useAuth();
+function RequireStaff({ module, modules, children }) {
+  const { identity, loading, isStaff, can, canAny } = useAuth();
   if (loading) return <Spinner center />;
   if (!identity) return <Navigate to="/staff/login" replace />;
   if (!isStaff) return <Navigate to="/dashboard" replace />;
-  if (module && !can(module)) return <Forbidden module={module} />;
+  const required = modules?.length ? modules : module ? [module] : [];
+  if (required.length && !canAny(...required) && !(required.length === 1 && can(required[0]))) {
+    return <Forbidden module={required[0]} />;
+  }
   return children;
 }
 
@@ -80,10 +83,10 @@ export default function App() {
         <Route path="/admin/packages" element={<RequireStaff module="services.manage"><AdminPackages /></RequireStaff>} />
         <Route path="/admin/services" element={<RequireStaff module="services.manage"><AdminServices /></RequireStaff>} />
         <Route path="/admin/staff" element={<RequireStaff module="staff.manage"><AdminStaff /></RequireStaff>} />
-        <Route path="/admin/cases" element={<RequireStaff module="cases.manage"><AdminCases /></RequireStaff>} />
-        <Route path="/admin/cases/:id" element={<RequireStaff module="cases.manage"><AdminCases /></RequireStaff>} />
-        <Route path="/admin/intake-qr" element={<RequireStaff module="cases.manage"><AdminIntakeQr /></RequireStaff>} />
-        <Route path="/admin/yoga-registrations" element={<RequireStaff module="cases.manage"><AdminYogaRegistrations /></RequireStaff>} />
+        <Route path="/admin/cases" element={<RequireStaff modules={['intake.read', 'cases.manage']}><AdminCases /></RequireStaff>} />
+        <Route path="/admin/cases/:id" element={<RequireStaff modules={['intake.read', 'cases.manage']}><AdminCases /></RequireStaff>} />
+        <Route path="/admin/intake-qr" element={<RequireStaff modules={['intake.read', 'cases.manage']}><AdminIntakeQr /></RequireStaff>} />
+        <Route path="/admin/yoga-registrations" element={<RequireStaff modules={['yoga.read', 'cases.manage']}><AdminYogaRegistrations /></RequireStaff>} />
         <Route path="/admin/schedule" element={<RequireStaff module="schedule.own"><TherapistSchedule /></RequireStaff>} />
       </Route>
 

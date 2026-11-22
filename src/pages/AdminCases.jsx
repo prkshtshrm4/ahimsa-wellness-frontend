@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import { Link, useNavigate, useParams } from 'react-router-dom';
 import { api, ApiError } from '../api.js';
+import { useAuth } from '../auth.jsx';
 import { c, font, s } from '../theme.js';
 import { Spinner, Toast } from '../components/ui.jsx';
 
@@ -138,6 +139,8 @@ function Field({ label, value }) {
 
 function CaseDetail({ id }) {
   const navigate = useNavigate();
+  const { can } = useAuth();
+  const canEditClinical = can('cases.manage');
   const [sheet, setSheet] = useState(null);
   const [doctors, setDoctors] = useState([]);
   const [clinical, setClinical] = useState({});
@@ -266,7 +269,9 @@ function CaseDetail({ id }) {
 
         <div style={s.cardBox}>
           <div style={{ fontFamily: font.serif, fontSize: 18, marginBottom: 4 }}>Clinical findings</div>
-          <p style={{ fontSize: 12.5, color: c.muted, marginTop: 0, marginBottom: 14 }}>Doctor-only — filled after review.</p>
+          <p style={{ fontSize: 12.5, color: c.muted, marginTop: 0, marginBottom: 14 }}>
+            {canEditClinical ? 'Doctor access — filled after review.' : 'View only — ask an admin for “Edit case sheets / clinical” access to update.'}
+          </p>
 
           {[
             ['facialDiagnosis', 'Facial diagnosis / encumbrances'],
@@ -279,22 +284,22 @@ function CaseDetail({ id }) {
           ].map(([k, label]) => (
             <label key={k} style={{ ...s.label, display: 'block', marginBottom: 12 }}>
               {label}
-              <textarea value={clinical[k]} onChange={set(k)} rows={2} style={{ ...s.input, resize: 'vertical' }} />
+              <textarea value={clinical[k]} onChange={set(k)} rows={2} disabled={!canEditClinical} style={{ ...s.input, resize: 'vertical', opacity: canEditClinical ? 1 : 0.75 }} />
             </label>
           ))}
 
           <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 10 }}>
             <label style={s.label}>Admission
-              <input type="date" value={clinical.dateOfAdmission} onChange={set('dateOfAdmission')} style={s.input} />
+              <input type="date" value={clinical.dateOfAdmission} onChange={set('dateOfAdmission')} disabled={!canEditClinical} style={s.input} />
             </label>
             <label style={s.label}>Discharge
-              <input type="date" value={clinical.dateOfDischarge} onChange={set('dateOfDischarge')} style={s.input} />
+              <input type="date" value={clinical.dateOfDischarge} onChange={set('dateOfDischarge')} disabled={!canEditClinical} style={s.input} />
             </label>
           </div>
 
           <label style={{ ...s.label, display: 'block', marginTop: 12 }}>
             Assign doctor
-            <select value={clinical.assignedDoctorId || ''} onChange={set('assignedDoctorId')} style={s.input}>
+            <select value={clinical.assignedDoctorId || ''} onChange={set('assignedDoctorId')} disabled={!canEditClinical} style={s.input}>
               <option value="">Unassigned</option>
               {doctors.map((d) => (
                 <option key={d._id} value={d._id}>{d.name} · {d.role}</option>
@@ -304,7 +309,7 @@ function CaseDetail({ id }) {
 
           <label style={{ ...s.label, display: 'block', marginTop: 12 }}>
             Status
-            <select value={clinical.status} onChange={set('status')} style={s.input}>
+            <select value={clinical.status} onChange={set('status')} disabled={!canEditClinical} style={s.input}>
               <option value="submitted">Submitted</option>
               <option value="reviewed">Reviewed</option>
               <option value="closed">Closed</option>
@@ -313,12 +318,14 @@ function CaseDetail({ id }) {
 
           <label style={{ ...s.label, display: 'block', marginTop: 12 }}>
             Internal notes
-            <textarea value={clinical.notes} onChange={set('notes')} rows={3} style={{ ...s.input, resize: 'vertical' }} />
+            <textarea value={clinical.notes} onChange={set('notes')} rows={3} disabled={!canEditClinical} style={{ ...s.input, resize: 'vertical' }} />
           </label>
 
-          <button type="button" onClick={save} disabled={busy} style={{ ...s.btnPrimary, marginTop: 16, width: '100%', opacity: busy ? 0.6 : 1 }}>
-            {busy ? 'Saving…' : 'Save clinical notes'}
-          </button>
+          {canEditClinical && (
+            <button type="button" onClick={save} disabled={busy} style={{ ...s.btnPrimary, marginTop: 16, width: '100%', opacity: busy ? 0.6 : 1 }}>
+              {busy ? 'Saving…' : 'Save clinical notes'}
+            </button>
+          )}
         </div>
       </div>
     </div>

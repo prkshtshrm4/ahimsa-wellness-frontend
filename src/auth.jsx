@@ -82,6 +82,11 @@ export function AuthProvider({ children }) {
     patient,
     needsPhoneLink: Boolean(patient?.needsPhoneLink || (patient && !patient.phone)),
     can: (key) => Boolean(identity?.staff?.grantedModules?.includes(key)),
+    canAny: (...keys) => {
+      const list = keys.flat().filter(Boolean);
+      const granted = identity?.staff?.grantedModules || [];
+      return list.some((key) => granted.includes(key));
+    },
     signInWithToken,
     signOut,
     refresh,

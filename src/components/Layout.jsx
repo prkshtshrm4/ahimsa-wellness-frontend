@@ -129,13 +129,13 @@ export function AppLayout() {
             </NavGroup>
           )}
 
-          {isStaff && (can('bookings.read') || can('bookings.create') || can('services.manage') || can('staff.manage') || can('cases.manage')) && (
+          {isStaff && (can('bookings.read') || can('bookings.create') || can('services.manage') || can('staff.manage') || can('cases.manage') || can('intake.read') || can('yoga.read')) && (
             <NavGroup label="FRONT DESK & ADMIN">
               {can('bookings.read') && <NavItem to="/admin/today" icon="▤" label="Today's bookings" />}
               {can('bookings.create') && <NavItem to="/admin/new" icon="＋" label="New walk-in" />}
-              {can('cases.manage') && <NavItem to="/admin/cases" icon="☰" label="Case sheets" />}
-              {can('cases.manage') && <NavItem to="/admin/intake-qr" icon="▦" label="Intake QR" />}
-              {can('cases.manage') && <NavItem to="/admin/yoga-registrations" icon="◯" label="Yoga registrations" />}
+              {(can('intake.read') || can('cases.manage')) && <NavItem to="/admin/cases" icon="☰" label="Case sheets" />}
+              {(can('intake.read') || can('cases.manage')) && <NavItem to="/admin/intake-qr" icon="▦" label="Intake QR" />}
+              {(can('yoga.read') || can('cases.manage')) && <NavItem to="/admin/yoga-registrations" icon="◯" label="Yoga registrations" />}
               {can('services.manage') && <NavItem to="/admin/packages" icon="◇" label="Packages" />}
               {can('services.manage') && <NavItem to="/admin/services" icon="≡" label="Services & pricing" />}
               {can('staff.manage') && <NavItem to="/admin/staff" icon="◎" label="Staff & permissions" />}
