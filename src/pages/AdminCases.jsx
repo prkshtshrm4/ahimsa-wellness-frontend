@@ -4,6 +4,8 @@ import { api, ApiError } from '../api.js';
 import { useAuth } from '../auth.jsx';
 import { c, font, s } from '../theme.js';
 import { Spinner, Toast } from '../components/ui.jsx';
+import { DATE_PRESETS, rangeForPreset } from '../utils/datePresets.js';
+import { downloadAdminFile } from '../utils/download.js';
 
 const STATUS_TONE = {
   submitted: { bg: c.amberBg, border: c.amberBorder, color: c.amberText },
@@ -18,23 +20,58 @@ export default function AdminCases() {
 }
 
 function CaseList() {
+  const { can } = useAuth();
+  const canExport = can('intake.export');
   const [rows, setRows] = useState(null);
   const [q, setQ] = useState('');
   const [status, setStatus] = useState('');
+  const [preset, setPreset] = useState('30d');
+  const [from, setFrom] = useState(() => rangeForPreset('30d').from);
+  const [to, setTo] = useState(() => rangeForPreset('30d').to);
   const [toast, setToast] = useState(null);
+  const [busyExport, setBusyExport] = useState(false);
   const navigate = useNavigate();
 
   const load = () => {
     const params = new URLSearchParams();
     if (q.trim()) params.set('q', q.trim());
     if (status) params.set('status', status);
+    if (from) params.set('from', from);
+    if (to) params.set('to', to);
     api
       .get(`/admin/cases?${params}`)
       .then((d) => setRows(d.cases))
       .catch((e) => setToast({ tone: 'error', msg: e.message }));
   };
 
-  useEffect(() => { load(); }, [status]); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => { load(); }, [status, from, to]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  function applyPreset(id) {
+    setPreset(id);
+    const range = rangeForPreset(id);
+    if (range) {
+      setFrom(range.from);
+      setTo(range.to);
+    }
+  }
+
+  async function exportExcel() {
+    if (!canExport) return;
+    setBusyExport(true);
+    try {
+      const params = new URLSearchParams();
+      if (q.trim()) params.set('q', q.trim());
+      if (status) params.set('status', status);
+      if (from) params.set('from', from);
+      if (to) params.set('to', to);
+      await downloadAdminFile(`/admin/cases/export?${params}`, 'intake-cases.csv');
+      setToast({ tone: 'info', msg: 'Excel download started.' });
+    } catch (e) {
+      setToast({ tone: 'error', msg: e.message });
+    } finally {
+      setBusyExport(false);
+    }
+  }
 
   return (
     <div style={s.page} className="ah-fade">
@@ -45,29 +82,63 @@ function CaseList() {
           <div style={s.eyebrow}>CASE SHEETS</div>
           <h1 style={{ ...s.h1, fontSize: 26 }}>Patient intake</h1>
           <p style={{ margin: '6px 0 0', color: c.muted, fontSize: 13.5, maxWidth: 420 }}>
-            Forms submitted via the drive QR code. Doctors fill clinical findings here.
+            Open any form for a full view. Filter by date and export when permitted.
           </p>
         </div>
-        <Link to="/admin/intake-qr" style={{ ...s.btnPrimary, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
-          Show QR code
-        </Link>
+        <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap' }}>
+          <Link to="/admin/intake-qr" style={{ ...s.btnGhost, textDecoration: 'none', display: 'inline-flex', alignItems: 'center' }}>
+            Show QR code
+          </Link>
+          {canExport && (
+            <button type="button" onClick={exportExcel} disabled={busyExport} style={s.btnPrimary}>
+              {busyExport ? 'Preparing…' : 'Download Excel'}
+            </button>
+          )}
+        </div>
       </div>
 
-      <div style={{ display: 'flex', gap: 10, marginBottom: 16, flexWrap: 'wrap' }}>
-        <input
-          value={q}
-          onChange={(e) => setQ(e.target.value)}
-          onKeyDown={(e) => e.key === 'Enter' && load()}
-          placeholder="Search name, phone, patient no."
-          style={{ ...s.input, marginTop: 0, maxWidth: 280 }}
-        />
-        <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ ...s.input, marginTop: 0, width: 160 }}>
-          <option value="">All statuses</option>
-          <option value="submitted">Submitted</option>
-          <option value="reviewed">Reviewed</option>
-          <option value="closed">Closed</option>
-        </select>
-        <button type="button" onClick={load} style={s.btnGhost}>Search</button>
+      <div className="ah-filter-bar">
+        <div className="ah-preset-row">
+          {DATE_PRESETS.map((p) => (
+            <button
+              key={p.id}
+              type="button"
+              className={`ah-preset${preset === p.id ? ' is-on' : ''}`}
+              onClick={() => applyPreset(p.id)}
+            >
+              {p.label}
+            </button>
+          ))}
+        </div>
+        <div className="ah-date-row">
+          <label>
+            From
+            <input type="date" value={from} onChange={(e) => { setPreset('custom'); setFrom(e.target.value); }} />
+          </label>
+          <label>
+            To
+            <input type="date" value={to} onChange={(e) => { setPreset('custom'); setTo(e.target.value); }} />
+          </label>
+          <select value={status} onChange={(e) => setStatus(e.target.value)} style={{ ...s.input, marginTop: 0, width: 150 }}>
+            <option value="">All statuses</option>
+            <option value="submitted">Submitted</option>
+            <option value="reviewed">Reviewed</option>
+            <option value="closed">Closed</option>
+          </select>
+          <input
+            value={q}
+            onChange={(e) => setQ(e.target.value)}
+            onKeyDown={(e) => e.key === 'Enter' && load()}
+            placeholder="Search name, phone, patient no."
+            style={{ ...s.input, marginTop: 0, flex: 1, minWidth: 180 }}
+          />
+          <button type="button" onClick={load} style={s.btnGhost}>Apply</button>
+        </div>
+        {!canExport && (
+          <p style={{ margin: '8px 0 0', fontSize: 12, color: c.muted }}>
+            Excel download needs the <strong>Export intake data</strong> module.
+          </p>
+        )}
       </div>
 
       {!rows ? (

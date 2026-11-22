@@ -87,6 +87,7 @@ export default function App() {
         <Route path="/admin/cases/:id" element={<RequireStaff modules={['intake.read', 'cases.manage']}><AdminCases /></RequireStaff>} />
         <Route path="/admin/intake-qr" element={<RequireStaff modules={['intake.read', 'cases.manage']}><AdminIntakeQr /></RequireStaff>} />
         <Route path="/admin/yoga-registrations" element={<RequireStaff modules={['yoga.read', 'cases.manage']}><AdminYogaRegistrations /></RequireStaff>} />
+        <Route path="/admin/yoga-registrations/:id" element={<RequireStaff modules={['yoga.read', 'cases.manage']}><AdminYogaRegistrations /></RequireStaff>} />
         <Route path="/admin/schedule" element={<RequireStaff module="schedule.own"><TherapistSchedule /></RequireStaff>} />
       </Route>
 

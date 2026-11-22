@@ -1947,6 +1947,66 @@ a {
 }
 .ah-review-link { color: #1b3c35; font-weight: 600; }
 
+/* Admin list filters — shared by intake + yoga */
+.ah-filter-bar {
+  margin-bottom: 16px;
+  padding: 12px;
+  border: 1px solid #ece6da;
+  border-radius: 14px;
+  background: #fff;
+}
+.ah-preset-row {
+  display: flex;
+  flex-wrap: nowrap;
+  gap: 8px;
+  overflow-x: auto;
+  -webkit-overflow-scrolling: touch;
+  padding-bottom: 4px;
+  margin-bottom: 10px;
+  scrollbar-width: none;
+}
+.ah-preset-row::-webkit-scrollbar { display: none; }
+.ah-preset {
+  flex: 0 0 auto;
+  border: 1px solid #e2dbcc;
+  background: #fcfaf5;
+  border-radius: 999px;
+  padding: 8px 12px;
+  min-height: 36px;
+  font-size: 12px;
+  font-weight: 700;
+  color: #5b615e;
+  cursor: pointer;
+}
+.ah-preset.is-on {
+  background: #1b3c35;
+  border-color: #1b3c35;
+  color: #fdfbf7;
+}
+.ah-date-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: end;
+}
+.ah-date-row label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  font-weight: 700;
+  color: #8c9490;
+}
+.ah-date-row input[type='date'] {
+  min-height: 42px;
+  padding: 8px 10px;
+  border: 1px solid #e2dbcc;
+  border-radius: 9px;
+  background: #fcfaf5;
+  font-size: 14px;
+  color: #1a1f2b;
+}
+
 /* Yoga registration — quiet, mobile-first public form */
 .ah-yoga {
   min-height: 100dvh;

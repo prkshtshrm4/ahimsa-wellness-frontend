@@ -11,8 +11,10 @@ const MODULES = [
   { key: 'bookings.create', label: 'Walk-in booking', group: 'Front desk' },
   { key: 'bookings.manage', label: 'Manage bookings', group: 'Front desk' },
   { key: 'intake.read', label: 'View intake form results', group: 'Forms' },
+  { key: 'intake.export', label: 'Export intake data (Excel)', group: 'Forms' },
   { key: 'cases.manage', label: 'Edit case sheets / clinical', group: 'Forms' },
   { key: 'yoga.read', label: 'View yoga registrations', group: 'Forms' },
+  { key: 'yoga.export', label: 'Export yoga data (Excel)', group: 'Forms' },
   { key: 'services.manage', label: 'Services & pricing', group: 'Admin' },
   { key: 'staff.manage', label: 'Staff & permissions', group: 'Admin' },
   { key: 'payments.collect', label: 'Collect payments', group: 'Payments' },
@@ -25,12 +27,12 @@ const MODULES = [
 const ROLE_PRESETS = {
   Doctor: {
     role: 'Doctor',
-    grantedModules: ['cases.manage', 'intake.read', 'bookings.read', 'schedule.own', 'invoices.read'],
+    grantedModules: ['cases.manage', 'intake.read', 'intake.export', 'bookings.read', 'schedule.own', 'invoices.read'],
     isTherapist: true,
   },
   Receptionist: {
     role: 'Receptionist',
-    grantedModules: ['bookings.read', 'bookings.create', 'bookings.manage', 'payments.collect', 'payments.link', 'yoga.read'],
+    grantedModules: ['bookings.read', 'bookings.create', 'bookings.manage', 'payments.collect', 'payments.link', 'yoga.read', 'yoga.export'],
     isTherapist: false,
   },
   Therapist: {

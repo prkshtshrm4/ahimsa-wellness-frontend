@@ -16,6 +16,7 @@ const HEADERS = [
   { match: /^\/admin\/staff/, title: 'Staff & permissions', subtitle: 'Admin' },
   { match: /^\/admin\/cases/, title: 'Case sheets', subtitle: 'Doctors · intake' },
   { match: /^\/admin\/intake-qr/, title: 'Intake QR', subtitle: 'Drive desk' },
+  { match: /^\/admin\/yoga-registrations\/[^/]+/, title: 'Yoga registration', subtitle: 'Detail' },
   { match: /^\/admin\/yoga-registrations/, title: 'Yoga registrations', subtitle: 'Classes' },
   { match: /^\/admin\/schedule/, title: 'My schedule today', subtitle: 'Therapist' },
 ];
