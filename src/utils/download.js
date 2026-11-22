@@ -1,13 +1,18 @@
-import { getToken } from '../api.js';
-
-const API_BASE = (import.meta.env.VITE_API_URL || '').replace(/\/$/, '');
+import { apiUrl, getBearerToken } from '../api.js';
+import { firebaseAuth } from '../firebase.js';
 
 /** Download a protected CSV/Excel export from the API. */
 export async function downloadAdminFile(pathWithQuery, fallbackName = 'export.csv') {
-  const token = getToken();
-  const res = await fetch(`${API_BASE}/v1${pathWithQuery}`, {
+  const token = await getBearerToken();
+  let res = await fetch(apiUrl(pathWithQuery), {
     headers: token ? { Authorization: `Bearer ${token}` } : {},
   });
+  if (res.status === 401 && firebaseAuth().currentUser) {
+    const fresh = await getBearerToken({ force: true });
+    res = await fetch(apiUrl(pathWithQuery), {
+      headers: fresh ? { Authorization: `Bearer ${fresh}` } : {},
+    });
+  }
   if (!res.ok) {
     let message = res.statusText;
     try {
