@@ -29,3 +29,9 @@ Build command: `npm run build` · Output: `dist`
 ## Firebase
 
 Project: `ahimsa-wellness`. Enable Google + Phone sign-in. For admin testing, add phone `+91 1234567890` with OTP `191001`.
+
+## Homepage
+
+`index.html` and `home/` are the public homepage. `app.html` and `src/` are booking, login, QR forms and the staff workspace. They are separate pages, so their styles never mix. `src/pages/Home.jsx` and `src/components/Packages.jsx` belong to the earlier homepage and are no longer loaded.
+
+Homepage prices are in `home/catalogue.json`; they do not update from the admin panel.
