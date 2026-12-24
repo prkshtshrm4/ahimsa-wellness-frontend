@@ -1,9 +1,9 @@
+import { useEffect } from 'react';
 import { Routes, Route, Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from './auth.jsx';
 import { PublicLayout, AppLayout } from './components/Layout.jsx';
 import { Spinner } from './components/ui.jsx';
 
-import Home from './pages/Home.jsx';
 import Booking from './pages/Booking.jsx';
 import Login from './pages/Login.jsx';
 import StaffLogin from './pages/StaffLogin.jsx';
@@ -44,6 +44,12 @@ function RequireStaff({ module, modules, children }) {
   return children;
 }
 
+/** The homepage is its own page (index.html, home/). Moving to "/" inside this app loads it from the server. */
+function Homepage() {
+  useEffect(() => { window.location.reload(); }, []);
+  return <Spinner center />;
+}
+
 export default function App() {
   return (
     <Routes>
@@ -52,9 +58,10 @@ export default function App() {
       <Route path="/review" element={<Review />} />
       <Route path="/yogaregistration" element={<YogaRegistration />} />
 
+      <Route index element={<Homepage />} />
+
       {/* Public */}
       <Route element={<PublicLayout />}>
-        <Route index element={<Home />} />
         <Route path="/book" element={<Booking />} />
         <Route path="/login" element={<Login />} />
         <Route path="/staff/login" element={<StaffLogin />} />
