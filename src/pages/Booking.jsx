@@ -195,7 +195,7 @@ export default function Booking() {
       <h1>{serviceError ? 'Appointments are taking a moment.' : 'New appointments are on their way.'}</h1>
       <p>{serviceError ? 'We couldn’t load live availability. Please try again shortly.' : 'There are no services available to book online right now. Please check back soon.'}</p>
       <button className="wellness-button" onClick={() => setServiceAttempt(a => a + 1)}>Try again <span aria-hidden="true">↻</span></button>
-      <button className="wellness-text-link" onClick={() => navigate('/#therapies')}>Explore our therapies</button>
+      <button className="wellness-text-link" onClick={() => navigate('/#earth')}>Explore our therapies</button>
     </section>
   );
 
