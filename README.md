@@ -30,6 +30,10 @@ Build command: `npm run build` · Output: `dist`
 
 Project: `ahimsa-wellness`. Enable Google + Phone sign-in. For admin testing, add phone `+91 1234567890` with OTP `191001`.
 
+## Patient files
+
+`staff.html` and `staff/` are the staff app at `/staff`: search, the day's register, and one file per patient (visits, case sheet, payments, photographed papers) in English and Hindi. It uses the `/v1/desk` API. Labels are written in both languages where they are used.
+
 ## Homepage
 
 `index.html` and `home/` are the public homepage. `app.html` and `src/` are booking, login, QR forms and the staff workspace. They are separate pages, so their styles never mix. `src/pages/Home.jsx` and `src/components/Packages.jsx` belong to the earlier homepage and are no longer loaded.

@@ -3,6 +3,8 @@
   "buildCommand": "npm run build",
   "outputDirectory": "dist",
   "rewrites": [
+    { "source": "/staff", "destination": "/staff.html" },
+    { "source": "/staff/:path*", "destination": "/staff.html" },
     { "source": "/((?!assets/).*)", "destination": "/app.html" }
   ]
 }
