@@ -7,8 +7,8 @@ import Fire from './Fire.jsx';
 import { earth, water, air, space } from './stages.js';
 
 const PHONE = 'tel:+919873124147';
-// Set to true once the booking backend on Railway is running again. Until then, booking is by phone.
-const ONLINE_BOOKING = false;
+// Set to false if the booking backend on Railway is stopped, so that booking is by phone.
+const ONLINE_BOOKING = true;
 const MAPS = 'https://www.google.com/maps/search/?api=1&query=World+Peace+Centre+Sector+39+Gurugram';
 const row = (key) => catalogue.rows.find((r) => r.catalogueKey === key);
 const rupees = (r) => (r.catalogueKey === 'first-consultation' ? '₹500 (regular ₹1,500)' : r.priceLabel) || `₹${(r.priceInPaise / 100).toLocaleString('en-IN')}`;
@@ -197,7 +197,7 @@ export default function App() {
         </div>
         <div className="foot">
           <p>© {new Date().getFullYear()} Ahimsa Wellness Centre, a unit of Ahimsa Vishwa Bharti</p>
-          <p>{ONLINE_BOOKING && <a href="/dashboard">My bookings</a>} <a href="/staff/login">Staff sign in</a> <a href="https://www.instagram.com/ahimsawellnesscentre/" target="_blank" rel="noreferrer">Instagram</a> <a href="https://www.facebook.com/AhimsaAyurveda" target="_blank" rel="noreferrer">Facebook</a></p>
+          <p>{ONLINE_BOOKING && <a href="/dashboard">My bookings</a>} <a href="/staff">Staff sign in</a> <a href="https://www.instagram.com/ahimsawellnesscentre/" target="_blank" rel="noreferrer">Instagram</a> <a href="https://www.facebook.com/AhimsaAyurveda" target="_blank" rel="noreferrer">Facebook</a></p>
         </div>
       </footer>
       <div className="phone-bar"><a href={PHONE}>Call</a><a href={ONLINE_BOOKING ? '/book' : PHONE}>Book a visit</a></div>
